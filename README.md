@@ -21,12 +21,11 @@ Open Terminal and run:
 ```zsh
 cd "$HOME/Documents/dự án mới/web_trader/backend"
 python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-export MT5_API_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
-export MT5_PUSH_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+.venv/bin/python -m pip install -r requirements.txt
+export MT5_API_TOKEN="$("$PWD/.venv/bin/python" -c 'import secrets; print(secrets.token_urlsafe(32))')"
+export MT5_PUSH_TOKEN="$("$PWD/.venv/bin/python" -c 'import secrets; print(secrets.token_urlsafe(32))')"
 export MT5_ALLOWED_ORIGINS="http://localhost:5173"
-python -m uvicorn app:app --host 127.0.0.1 --port 8000
+.venv/bin/python -m uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 
 Keep this Terminal window open. Copy the generated `MT5_API_TOKEN` and
@@ -50,7 +49,34 @@ The EA uses the selected symbols and chart timeframe configured by the
 dashboard. Keep the EA attached and the terminal running. `WebRequest` is
 synchronous and requires the URL allowlist entry.
 
-## 3. Start the web app
+## 3. Open the dashboard on the iPhone
+
+The web dashboard can be deployed as a static Cloudflare Worker with Wrangler
+assets. The API and MT5 EA must stay on the Mac because that is where the MT5
+terminal runs.
+
+1. In Cloudflare Workers Builds, set the project root directory to `app`, build
+   command to `npm run build`, and deploy command to `npx wrangler deploy`. The
+   [`../app/wrangler.jsonc`](../app/wrangler.jsonc) file serves the generated
+   `dist/` folder. Do not run Wrangler from `backend/` or deploy FastAPI as a
+   Worker.
+2. Install Tailscale on the Mac and iPhone and sign both into the same private
+   tailnet. Configure Tailscale Serve (or an equivalent private HTTPS VPN
+   proxy) to forward HTTPS requests to the Mac's local API at
+   `http://127.0.0.1:8000`. Do not bind FastAPI to `0.0.0.0` or make the API
+   public.
+3. Use the Cloudflare dashboard's exact HTTPS origin in `MT5_ALLOWED_ORIGINS`
+   on the Mac, for example
+   `https://tradepilot-dashboard.<your-worker-subdomain>.workers.dev`.
+   Include `http://localhost:5173` as a second value if you also use local
+   Vite. Restart FastAPI after changing this variable.
+4. Open the deployed HTTPS dashboard in Safari on the iPhone. In **Tài khoản
+   MT5**, enter the private Tailscale HTTPS address for the Mac API and the
+   `MT5_API_TOKEN`. Keep the iPhone connected to the same tailnet. The browser
+   sends requests directly to the private Mac API; account snapshots are not
+   stored by the Cloudflare static frontend.
+
+## 4. Run the web app locally
 
 In another Terminal window:
 

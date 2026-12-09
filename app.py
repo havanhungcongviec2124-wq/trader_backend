@@ -69,6 +69,7 @@ class Position(StrictModel):
 class Quote(StrictModel):
     symbol: str
     available: bool
+    error: str | None = None
     digits: int
     bid: float
     ask: float

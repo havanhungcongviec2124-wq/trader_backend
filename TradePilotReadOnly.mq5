@@ -98,6 +98,7 @@ string BuildQuote(const string symbol)
 
    return "{\"symbol\":" + JsonString(symbol)
       + ",\"available\":" + (has_tick ? "true" : "false")
+      + ",\"error\":" + JsonString(has_tick ? "" : "No quote available for this symbol.")
       + ",\"digits\":" + IntegerToString(digits)
       + ",\"bid\":" + JsonNumber(bid, digits)
       + ",\"ask\":" + JsonNumber(ask, digits)
